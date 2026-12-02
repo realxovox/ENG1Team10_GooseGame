@@ -1,0 +1,52 @@
+@startuml
+hide empty description
+state Settings {
+    state Pause_Settings
+    state Initial_Settings
+}
+
+
+[*] --> Title_Screen
+Title_Screen --> [*] : Quit
+Title_Screen : Game title
+Title_Screen : Settings Button
+
+Title_Screen -> Initial_Settings
+Title_Screen --> Setup_Menu
+
+Pause_Screen -> Pause_Settings
+Pause_Screen -> Title_Screen : Quit
+Pause_Screen -> First_Wave : Restart
+
+
+Setup_Menu : Set difficulty
+Setup_Menu : Character select
+Setup_Menu : Controls info
+
+Setup_Menu --> First_Wave : Play
+
+Initial_Settings -> Title_Screen
+Pause_Settings -> Pause_Screen
+Settings : For changing visual
+
+First_Wave --> Second_Wave : Complete
+
+Second_Wave --> Third_Wave : Complete
+
+Third_Wave --> Forth_Wave : Complete
+
+Forth_Wave --> Fifth_Wave : Complete
+
+Fifth_Wave --> End_Screen : Complete
+Fifth_Wave --> Lose_Screen : 5 Minutes Up
+
+End_Screen -> Title_Screen : Play again
+End_Screen : Show Score
+End_Screen : Show Time
+
+Lose_Screen -> Title_Screen : Play again
+
+Note : All the Wave Screens have bi-directional
+Note : links to Pause_Screen
+
+@enduml

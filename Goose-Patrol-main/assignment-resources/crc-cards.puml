@@ -1,0 +1,83 @@
+@startuml
+skinparam {
+  vpDiagramType CRCCardDiagram
+}
+title Hospital Patient Tracking System - CRC Cards
+
+map "Patient" as Patient {
+  <b>Responsibilities</b> => <b>Collaborators</b>
+  Store demographic and insurance data => PatientRecord
+  Track current location and status => Admission\nBedManager
+  Provide identification and MRN => IdentifierService
+}
+
+map "Admission" as Admission {
+  <b>Responsibilities</b> => <b>Collaborators</b>
+  Register patient arrival => Patient
+  Assign admitting physician and unit => Physician\nCareUnit
+  Create encounter record => PatientRecord
+}
+
+map "BedManager" as BedManager {
+  <b>Responsibilities</b> => <b>Collaborators</b>
+  Track bed availability and occupancy => Bed\nWard
+  Assign and release beds => Admission\nBed
+  Report capacity status => Ward\nReportingService
+}
+
+map "CareUnit" as CareUnit {
+  <b>Responsibilities</b> => <b>Collaborators</b>
+  Group beds by ward and specialty => Bed\nWard
+  Manage nursing assignment => Staff
+  Escalate capacity issues => BedManager
+}
+
+map "Bed" as Bed {
+  <b>Responsibilities</b> => <b>Collaborators</b>
+  Hold location and status attributes => Ward
+  Record patient occupancy => Patient
+  Support cleaning and readiness tracking => HousekeepingService
+}
+
+map "Staff" as Staff {
+  <b>Responsibilities</b> => <b>Collaborators</b>
+  Maintain provider and nurse profiles => Role\nDepartment
+  Record care interactions => PatientRecord
+  Manage shift and on-call schedules => ShiftService
+}
+
+map "PatientRecord" as PatientRecord {
+  <b>Responsibilities</b> => <b>Collaborators</b>
+  Store encounter history and notes => Patient\nAdmission
+  Manage diagnoses and treatments => Physician
+  Provide audit trail => AuditService
+}
+
+map "IdentifierService" as IdentifierService {
+  <b>Responsibilities</b> => <b>Collaborators</b>
+  Generate unique MRN and visit IDs => Patient
+  Prevent duplicate identities => PatientRecord
+  Map external IDs to internal records => Patient
+}
+
+map "ReportingService" as ReportingService {
+  <b>Responsibilities</b> => <b>Collaborators</b>
+  Produce occupancy and flow dashboards => BedManager\nAdmission
+  Alert on capacity thresholds => CareUnit
+  Export compliance reports => AuditService
+}
+
+Patient -[hidden]right-> Admission
+Admission -[hidden]right-> BedManager
+Patient -[hidden]down-> CareUnit
+Admission -[hidden]down-> Bed
+BedManager -[hidden]down-> Staff
+CareUnit -[hidden]right-> Bed
+Bed -[hidden]right-> Staff
+CareUnit -[hidden]down-> PatientRecord
+Bed -[hidden]down-> IdentifierService
+Staff -[hidden]down-> ReportingService
+PatientRecord -[hidden]right-> IdentifierService
+IdentifierService -[hidden]right-> ReportingService
+
+@enduml

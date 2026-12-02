@@ -1,0 +1,73 @@
+
+skin.png
+size: 512, 512
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+LilitaOne-Regular
+  rotate: false
+  xy: 1, 253
+  size: 506, 252
+  orig: 506, 252
+  offset: 0, 0
+  index: -1
+LilitaOne-Regular(1)
+  rotate: false
+  xy: 1, 141
+  size: 506, 110
+  orig: 506, 110
+  offset: 0, 0
+  index: -1
+button-click
+  rotate: false
+  xy: 35, 107
+  size: 32, 32
+  split: 13, 13, 13, 13
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+button-disabled
+  rotate: false
+  xy: 1, 39
+  size: 32, 32
+  split: 14, 14, 14, 14
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+button-hover
+  rotate: false
+  xy: 1, 73
+  size: 32, 32
+  split: 14, 14, 14, 14
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+button-normal
+  rotate: false
+  xy: 1, 107
+  size: 32, 32
+  split: 14, 14, 14, 14
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+healthback
+  rotate: false
+  xy: 35, 73
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+healthedge
+  rotate: false
+  xy: 1, 5
+  size: 13, 32
+  orig: 13, 32
+  offset: 0, 0
+  index: -1
+healthfront
+  rotate: false
+  xy: 69, 107
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1

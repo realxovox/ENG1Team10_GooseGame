@@ -1,0 +1,78 @@
+' Goose Patrol - Component Diagram
+
+@startuml
+title Goose Patrol Component Diagram
+
+[Player] <<End User>>
+[GameManager]
+[SfxMusic]
+
+package "ui" {
+
+    [Main]
+    [TitleScreen]
+    [SetupScreen]
+    [SettingsScreen]
+    [GameScreen]
+
+}
+
+package "student" {
+
+    [StudentController] <<Controller>>
+    [Student]
+    [Item]
+    [Projectile]
+    [ItemData]
+
+}
+
+package "geese" {
+
+    [WaveManager]
+    [GooseManager]
+    [Goose]
+
+}
+
+package "world" {
+
+    [GameMap]
+    [MapSettings]
+    [HiddenEventManager]
+    [HiddenEvent]
+
+}
+
+[Player] --> [StudentController] :controls
+[GameScreen] --> [Player] : updates
+
+[Main] --> [TitleScreen] : opens
+[TitleScreen] --> [SetupScreen] : open
+[TitleScreen] --> [SettingsScreen] : opens
+[SetupScreen] --> [GameScreen] : creates
+[SetupScreen] --> [MapSettings] : sets
+[GameScreen] --> [GameManager] :uses
+[GameScreen] --> [SfxMusic] :plays
+
+
+[GameManager] --> [StudentController] : creates
+[StudentController] --> [Student] : controls
+[Student] --> [Item] : holds
+[Student] --> [Projectile] : throws
+[Item] --> [ItemData] : uses
+[GameManager] --> [GooseManager] : updates
+[GameManager] --> [WaveManager] :  updates
+[WaveManager] --> [GooseManager] : spawns
+
+[GooseManager] --> [Goose] : manages
+[Goose] --> [Student]  : chases
+[GooseManager] --> [Item] : reads
+[GameManager] --> [GameMap] : uses
+[GameManager] --> [MapSettings] : reads
+[GameManager] --> [HiddenEventManager] : updates
+[HiddenEventManager] --> [HiddenEvent] : manages
+[HiddenEvent] --> [Student] : manipulates
+@enduml
+
+

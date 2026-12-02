@@ -1,0 +1,83 @@
+{
+com.badlogic.gdx.graphics.g2d.BitmapFont: {
+	LilitaOne20px: {
+		file: LilitaOne-Regular(1).fnt
+		scaledSize: -1
+		markupEnabled: false
+		flip: false
+	}
+	LilitaOne32px: {
+		file: LilitaOne-Regular.fnt
+		scaledSize: -1
+		markupEnabled: false
+		flip: false
+	}
+}
+com.badlogic.gdx.graphics.Color: {
+	TextActive: {
+		r: 1
+		g: 0.8117647
+		b: 0.2901961
+		a: 1
+	}
+	TextBlue: {
+		r: 0.76862746
+		g: 0.91764706
+		b: 1
+		a: 1
+	}
+	TextBorder: {
+		r: 0
+		g: 0
+		b: 0
+		a: 1
+	}
+	TextDisabled: {
+		r: 0.57254905
+		g: 0.7411765
+		b: 0.63529414
+		a: 1
+	}
+	TextWhite: {
+		r: 1
+		g: 1
+		b: 1
+		a: 1
+	}
+}
+com.badlogic.gdx.scenes.scene2d.ui.Button$ButtonStyle: {
+	default: {
+		up: button-normal
+		down: button-click
+		over: button-hover
+		disabled: button-disabled
+	}
+}
+com.badlogic.gdx.scenes.scene2d.ui.Label$LabelStyle: {
+	default: {
+		font: LilitaOne20px
+	}
+}
+com.badlogic.gdx.scenes.scene2d.ui.ProgressBar$ProgressBarStyle: {
+	default-horizontal: {
+		background: healthback
+		knob: healthedge
+		knobBefore: healthfront
+	}
+}
+com.badlogic.gdx.scenes.scene2d.ui.TextButton$TextButtonStyle: {
+	default: {
+		parent: default
+		font: LilitaOne20px
+		fontColor: TextBlue
+		downFontColor: TextActive
+		overFontColor: TextWhite
+		disabledFontColor: TextDisabled
+	}
+}
+com.badlogic.gdx.scenes.scene2d.ui.TextTooltip$TextTooltipStyle: {
+	default: {
+		label: default
+	}
+}
+}

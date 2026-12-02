@@ -1,0 +1,209 @@
+@startuml entities
+
+class GameManager {
+   - student: Student
+   - gameMap: GameMap
+   - hiddenEventManager: HiddenEventManager
+   - geese: Array<Goose>
+
+   - elapsedTime: float
+   - timeLimit: float
+   - itemsUsed: int
+   - isPaused: boolean
+   - gameOver: boolean
+
+   + GameManager()
+
+   + startGame(): void
+   + pauseGame(): void
+   + resumeGame(): void
+   + useItem(item: Item): void
+
+   + getElapsedTime(): float
+   + getTimeLimit(): float
+   + getItemsUsed(): int
+   + isPaused(): boolean
+   + gameOver(): boolean
+
+   + tick(dt: float): void
+}
+
+GameManager --> Student
+GameManager --> GameMap
+GameManager --> HiddenEventManager
+GameManager --> Goose
+
+class Entity {
+   - sprite: Sprite
+   - collision: Circle
+   - centre: Vector2
+   - rotation: float
+
+   + Entity(postition: Vector2, rotation: float, radius:float, texture: Texture)
+
+   + getSprite(): Sprite
+   + getCollision(): Circle
+   + getCentre(): Vector2
+   + getRotation(): float
+   + setCentre(position: Vector2): void
+   + setRotation(rotation: float): void
+
+   + isColldingWith(Entity entity): boolean
+   + moveFacing(distance: float): void
+   + setTexture(texture: Texture): void
+   + draw(batch: SpriteBatch): void
+
+   + tick(dt: float): void
+
+}
+
+class Goose {
+   - notHealth: float
+   - notHealthMax: float
+   - isFlyingAway: boolean
+
+   + Goose(max: float)
+
+   + getNotHealth(): float
+   + setNotHealth(newHealth: float): float
+   + changeNotHealth(deltaNotHealth: float): void
+   + getFlyStatus(): boolean
+
+   + tick(dt: float): void
+}
+
+class Student{
+   - sanity: float
+   - sanityMax: float
+   - items: Array<Item>
+
+   + Student(initSanityMax: float)
+
+   + getSanity(): float
+   + setSanity(newSanity: float): void
+   + changeSanity(deltaSanity: float): void
+   + addItem(item: Item): void
+   + getItem(index: int): Item
+   + getItems(): Array<Items>
+   + removeItem(index: int): void
+
+   + tick(dt: float): void
+
+}
+
+class Item{
+   + itemType: ItemType
+   + isProjectile: boolean
+   + isGooseAttracting: boolean
+   + isGooseScaring: boolean
+   + sanityGain: float
+   + active: false
+
+   + Item(type: ItemType)
+
+   + tick(dt: float): void
+   + toProjectile(): Projectile
+}
+
+class Projectile{
+   + itemType: ItemType
+   + isGooseAttracting: boolean
+   + isGooseScaring: boolean
+   + velocity: Vector2
+
+   + Projectile(type: ItemType)
+
+   + tick(dt: float): void
+   + collidesWith(entity: Entity): void
+   + land(): void
+}
+
+enum ItemType {
+   item1,
+   item2,
+   etc.
+}
+
+
+Entity <|-- Goose
+Entity <|-- Item
+Entity <|-- Student
+Entity <|-- Projectile
+
+/'
+\\\\\\\\\\\\\\\ GAME MAP SECION /////////////
+'/
+class GameMap {
+   - tiledMap: TiledMap
+   - bounds: Rectangle
+   - playerSpawn: Vector2
+   'maybe add an obstacles class later down the line if needed
+
+   'nvm changed it to fit with tiles (thougt i was being smart LOL)
+   + GameMap(width: float, height: float)
+
+   + getPlayerSpawn(): Vector2
+   + isWithinBounds(hitbox: Rectangle): boolean
+   + isWalkable(hitbox: Rectangle): boolean
+   + getTiledMap(): TiledMap
+   + dispose(): void
+}
+
+
+class ItemSpawner {
+   - gameMap: GameMap
+
+   + ItemSpawner(gameMap: GameMap)
+
+   + spawnItem(itemType: ItemType, position: Vector2): Item
+   + spawnRandomItem(itemType: ItemType): Item
+   + canSpawnAt(position: Vector2): boolean
+   + getRandomSpawnPosition(): Vector2
+}
+
+GameMap <|-- ItemSpawner
+ItemSpawner --> Item 
+ItemSpawner --> ItemType
+
+/'
+\\\\\\\\\\\\\\\ HIDDEN EVENTS SECTION /////////////
+'/
+
+class HiddenEventManager {
+   - events: Array<HiddenEvent>
+   - triggeredCount: int
+
+   + HiddenEventManager()
+
+   + addEvent(event: HiddenEvent): void
+   + checkEvents(playerCollision: Circle): void
+   + getTriggeredCount(): int
+   + resetEvents(): void
+}
+
+class HiddenEvent {
+   - eventID: int
+   - triggerArea: Rectangle
+   - triggered: boolean
+   - eventType: EventType
+
+   + HiddenEvent(eventID: int, triggerArea: Rectangle, eventType: EventType)
+
+   + canTrigger(playerCollision: Circle): boolean
+   + trigger(): void
+   + isTriggered(): boolean
+}
+
+enum EventType {
+   Good,
+   bad,
+   evil,
+   etc...
+}
+
+HiddenEventManager <|-- HiddenEvent
+HiddenEvent --> EventType
+
+
+
+@enduml

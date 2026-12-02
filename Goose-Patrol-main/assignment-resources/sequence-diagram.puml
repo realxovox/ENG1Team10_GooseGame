@@ -1,0 +1,207 @@
+//Sequence Diagram 1: Title Screen to Game Start
+@startuml
+title Sequence: Title Screen to Game Start
+
+actor Player
+participant TitleScreen
+participant Main
+participant SetupScreen
+participant GameScreen
+participant GameManager
+
+Player -> TitleScreen : Clicks "Play" button
+
+TitleScreen -> Main : game.setScreen(SetupScreen)
+
+Main -> SetupScreen :show () \n setInputProcessor()
+
+note right SetupScreen :Shows the Play button, Day / Night toggle and Difficulty buttons
+
+Player -> SetupScreen : Clicks "Play" button
+SetupScreen -> GameScreen :new GameScreen( game )
+GameScreen -> GameManager : new GameManager()
+note over GameManager : Sets up the map, student, controls , geese ,waves and hidden events
+
+SetupScreen -> Main : game.setScreen(GameScreen)
+Main -> GameScreen : show()
+
+GameScreen -> GameManager : startGame()
+note over GameManager : Spawns the first wave of geese
+
+GameScreen --> Player : Game starts paused
+@enduml
+
+
+// Sequence Diagram 2: Game Loop
+@startuml
+title Sequence: Game Loop
+
+actor Player
+participant GameScreen
+participant GameManager
+participant StudentController
+participant Student
+participant GooseManager
+
+loop Game Loop
+    Player -> GameScreen : Presses movement keys (WASD)
+    GameScreen -> GameManager :tick (dt )
+    GameManager -> StudentController :update()
+    StudentController -> Student : setMoveDirection() \n aimAt()
+
+    GameManager -> Student : tick (dt)
+    Student -> Student :  Move and update appearance
+
+    GameManager ->GameManager : Check wall  collisions(GameMap)
+
+    GameManager -> GooseManager : update(dt, groundItems)
+    GooseManager ->  GooseManager : Geese follow player position
+    GooseManager -> Student :  onGooseContact ()
+    note over GooseManager, Student : When a goose touches the student, a hit sound plays and the student flickers
+    GameScreen -> GameManager : render()
+    GameManager -> GameManager : Update camera , draw map ,\n  entities, inventory and sanity bar
+end
+@enduml
+
+//Sequence Diagram 3: Pause Menu
+@startuml
+title Sequence: Pause Menu
+
+actor Player
+participant GameScreen
+participant GameManager
+participant GooseManager
+participant TitleScreen
+
+Player -> GameScreen : Presses ESC
+GameScreen -> GameManager : toggleRunning()
+
+alt Game now paused
+    GameManager -> GooseManager : pauseSounds()
+    GameScreen -> GameScreen : Pauses music and shows pause menu
+    note over GameScreen : Pause menu has Settings , Restart ,quit button
+else Game now running
+    GameManager -> GooseManager : resumeSounds()
+    GameScreen -> GameScreen : Resumes music and hides pause menu
+end
+alt Clicks "Restart"
+    GameScreen -> GameScreen : Starts a new GameScreen
+else Clicks "Quit"
+    GameScreen -> GameManager : stop()
+    GameManager -> GooseManager : stopSounds()
+    GameScreen -> TitleScreen : Goes back to the title screen
+end
+@enduml
+
+//Sequence Diagram 4: Throw Item
+
+@startuml
+title Sequence: Throw Item
+
+actor Player
+participant GameScreen
+participant GameManager
+participant StudentController
+participant Student
+participant SfxMusic
+
+Player -> GameScreen : Selects slot (1-0) , then  left clicks / presses Space
+GameScreen -> GameManager : tick(dt)
+GameManager -> StudentController : update()
+StudentController -> Student : selectedSlot(i) \nthrowSelectedItem()
+
+Student -> Student : Item leaves inventory and \n becomes a Projectile
+
+Student -> SfxMusic : itemThrow.play(0.3f)
+GameManager -> GameManager : Projectile moves each frame
+
+GameManager -> GameManager : Projectile lands as an Item \n on the ground
+
+GameManager -> SfxMusic : itemLand.play(0.5f)
+@enduml
+
+//Sequence Diagram 5: Feed Goose
+@startuml
+title Sequence: Feed Goose
+
+participant GameManager
+participant GooseManager
+participant Goose
+
+GameManager -> GooseManager : update ( dt, groundItems)
+GooseManager -> GooseManager : Checks the items near each goose
+alt Food in range
+    GooseManager -> Goose : distractTo (food position)
+    Goose -> Goose : Walks towards the food
+    GooseManager -> Goose :eat(dt)
+    note over Goose : The goose has to stay on the food for 3 seconds before it eats it *EAT_DURATION
+    alt Goose is full
+        Goose -> Goose : Leaves and is harmless \n until it disperses
+    else Goose is not full
+        Goose -> Goose : Chases student again, \n \n ignores food for 4 seconds
+    end
+    GooseManager -> GooseManager : Remove eaten food
+else Scary item in range
+    GooseManager -> Goose :scareFrom(item position)
+    Goose -> Goose : Flees for 3 seconds
+end
+@enduml
+
+
+//Sequence Diagram 6: Wave Progress
+
+@startuml
+title Sequence: Wave Progress
+
+participant GameManager
+participant WaveManager
+participant GooseManager
+
+GameManager -> WaveManager :update(dt)
+WaveManager ->GooseManager : isClear()
+alt All geese gone
+    WaveManager  -> WaveManager : Shows "Wave n Completed!" \n with a 10 second countdown
+end
+alt 60 seconds passed
+    WaveManager -> GooseManager : spawnWave(Wave)
+    WaveManager -> WaveManager : Shows "Wave n Incoming ! "
+end
+note over WaveManager : Wave 1 has 3 geese, then 5, 7, 9 and 12 geese in wave 5
+GameManager -> WaveManager : isFinished()
+alt Last wave finished or time is up
+    GameManager -> GameManager : gameOver = true
+end
+@enduml
+
+//Sequence Diagram 7 - Hidden Event 
+@startuml
+title Sequence: Hidden Event
+
+actor Player
+participant GameManager
+participant HiddenEventManager
+participant HiddenEvent
+participant Student
+
+Player -> GameManager : Moves onto a hidden event area
+GameManager -> HiddenEventManager : checkEvents(dt, student, projectiles)
+HiddenEventManager -> HiddenEvent : canTrigger(student)
+note right HiddenEvent : Only triggers if the student is in the \n area + if its not been used before
+HiddenEventManager -> HiddenEvent : triggerEvent(student)
+alt BREAD_STASH
+    HiddenEvent -> Student : changeSanity(25.0f)
+    HiddenEvent -> HiddenEvent : Event finished, +100 points
+else BOSS_GOOSE
+    HiddenEvent -> Student : addItem(SLICE_OF_BREAD) \n (6 slices)
+    HiddenEvent -> HiddenEvent : Spawns boss Goose ,  \n  30 second timer
+    loop Boss fight
+        HiddenEvent -> HiddenEvent : update(dt , student , projectiles)
+    end
+    alt Boss fed 5 times
+        HiddenEvent -> HiddenEvent : +500 points
+    else Timer ran out
+        HiddenEvent -> HiddenEvent : -250 points
+    end
+end
+GameManager --> Player : Event message shown on screen
+@enduml
